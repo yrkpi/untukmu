@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ada Sesuatu Buat Kamu 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0a0b12;
+      --card-bg: rgba(21, 24, 38, 0.88);
+      --card-border: rgba(255, 255, 255, 0.11);
+      --surface-solid: #151827;
+      --surface-input: #1e2238;
+      --text-main: #f8fafc;
+      --text-muted: #a3acc4;
+      --accent-pink: #ff4d8d;
+      --accent-purple: #9b5cff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Animated Aurora Ambient Background */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, #ff4d8d, transparent 70%);
+      top: -80px;
+      left: -60px;
+    }
+    .orb-2 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #8b5cf6, transparent 70%);
+      bottom: -90px;
+      right: -70px;
+      animation-delay: -5s;
+    }
+    .orb-3 {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, #ec4899, transparent 70%);
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.22;
+      animation-duration: 18s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, 34px) scale(1.12); }
+    }
+
+    /* Floating Hearts & Celebration Canvas */
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       VIEW 1: BAGIAN PENERIMA (UNTUK ORANG YANG DISUKA)
+       ========================================================= */
+    #recipientView {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #recipientView.hidden-view {
+      display: none;
+    }
+
+    /* Preview Banner when testing from Editor */
+    .preview-banner {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(255, 77, 141, 0.22), rgba(155, 92, 255, 0.22));
+      border-bottom: 1px solid rgba(255, 77, 141, 0.35);
+      padding: 9px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 60;
+    }
+    .preview-banner.show {
+      display: flex;
+    }
+    .btn-back-editor {
+      background: #1d2136;
+      border: 1px solid #ff4d8d;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Top Floating Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      max-width: 480px;
+      padding: 14px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-chip {
+      background: #1a1d2e;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    }
+    .nav-chip:active {
+      transform: scale(0.93);
+    }
+    .nav-chip.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    /* Dynamic Island Music Pill */
+    .music-island {
+      background: #141726;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 7px 14px 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 20px rgba(255, 77, 141, 0.15);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s;
+      max-width: 215px;
+    }
+    .music-island:active {
+      transform: scale(0.95);
+    }
+    .music-island.playing {
+      border-color: rgba(255, 77, 141, 0.5);
+    }
+
+    .vinyl-disc {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #ff4d8d, #9b5cff, #38bdf8, #ff4d8d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      animation: spinVinyl 6s linear infinite;
+      animation-play-state: paused;
+    }
+    .music-island.playing .vinyl-disc {
+      animation-play-state: running;
+    }
+    .vinyl-disc::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #141726;
+    }
+    @keyframes spinVinyl {
+      to { transform: rotate(360deg); }
+    }
+
+    .song-meta {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 13px;
+      flex-shrink: 0;
+    }
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to top, #ff4d8d, #a855f7);
+    }
+    .music-island.playing .eq-bars span:nth-child(1) { animation: eqPulse 0.65s ease-in-out infinite alternate; }
+    .music-island.playing .eq-bars span:nth-child(2) { animation: eqPulse 0.45s ease-in-out infinite alternate 0.15s; }
+    .music-island.playing .eq-bars span:nth-child(3) { animation: eqPulse 0.75s ease-in-out infinite alternate 0.3s; }
+    .music-island.playing .eq-bars span:nth-child(4) { animation: eqPulse 0.5s ease-in-out infinite alternate 0.1s; }
+    @keyframes eqPulse {
+      0% { height: 4px; }
+      100% { height: 13px; }
+    }
+
+    /* App Container */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      padding: 10px 16px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stage {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: stageEnter 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stage.active {
+      display: flex;
+    }
+    @keyframes stageEnter {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 14px;
+    }
+
+    h1.hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 30%, #f9a8d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    /* Quiz Progress */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 33.3%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff4d8d, #9b5cff);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quiz-q-box {
+      animation: questionSlide 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes questionSlide {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .quiz-question {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #1d2136;
+      border: 1.5px solid #323859;
+      color: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background 0.2s;
+    }
+    .option-btn:hover {
+      border-color: rgba(255, 77, 141, 0.55);
+      background: #242942;
+    }
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+    .option-btn.selected {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.24), rgba(155, 92, 255, 0.24));
+      border-color: #ff4d8d;
+      box-shadow: 0 0 22px rgba(255, 77, 141, 0.22);
+    }
+
+    .reaction-bubble {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(255, 77, 141, 0.13);
+      border: 1px solid rgba(255, 77, 141, 0.32);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #ffe4ef;
+      display: none;
+      animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reaction-bubble.show {
+      display: block;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d8d 0%, #9b5cff 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 77, 141, 0.36);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    /* Scrapbook */
+    .scrapbook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .memory-card {
+      background: #1a1e32;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .memory-card:nth-child(1) { animation-delay: 0.05s; }
+    .memory-card:nth-child(2) { animation-delay: 0.14s; }
+    .memory-card:nth-child(3) { animation-delay: 0.23s; }
+    .memory-card:nth-child(4) { animation-delay: 0.32s; }
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .memory-media {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.22), rgba(155, 92, 255, 0.22));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .memory-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .memory-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f472b6;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+    .memory-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .memory-note {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Typewriter Letter */
+    .letter-body {
+      font-size: 15px;
+      line-height: 1.72;
+      color: #f1f5f9;
+      white-space: pre-line;
+      min-height: 130px;
+    }
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #ff4d8d;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: blink 0.8s steps(2) infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .skip-type-btn {
+      margin-top: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Confession Card & Collision-Free Buttons */
+    .confession-card {
+      text-align: center;
+      padding: 26px 18px 24px;
+    }
+    .confession-title {
+      font-size: 23px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .confession-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .button-arena {
+      position: relative;
+      width: 100%;
+      height: 152px;
+      margin: 4px 0 10px;
+      border-radius: 20px;
+      background: rgba(12, 14, 24, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .btn-yes {
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      transform: translateX(-50%);
+      z-index: 30;
+      min-width: 185px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d8d 0%, #9b5cff 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 77, 141, 0.45);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-yes:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* Solid opaque button so it NEVER looks transparent ("tembus") */
+    .btn-no {
+      position: absolute;
+      left: 50%;
+      top: 86px;
+      transform: translateX(-50%);
+      z-index: 20;
+      min-width: 148px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: #232740;
+      border: 1.5px solid #444b75;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 1;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1), top 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s;
+      user-select: none;
+    }
+
+    .shy-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+
+    /* Celebration */
+    .celebrate-card {
+      text-align: center;
+      padding: 32px 22px;
+    }
+    .big-heart {
+      font-size: 56px;
+      display: inline-block;
+      margin-bottom: 12px;
+      animation: heartBeat 1.1s ease-in-out infinite;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.16); }
+      50% { transform: scale(0.98); }
+      75% { transform: scale(1.12); }
+    }
+    .date-stamp {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .btn-outline-replay {
+      margin-top: 18px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: #1e2236;
+      border: 1.5px solid #3c436b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Discreet Creator Trigger at Bottom (Hidden automatically on shared #d= links) */
+    .creator-footer {
+      padding: 10px 16px 26px;
+      text-align: center;
+    }
+    .creator-trigger-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .creator-trigger-btn:hover {
+      background: rgba(255, 77, 141, 0.12);
+      border-color: rgba(255, 77, 141, 0.35);
+      color: #f8fafc;
+    }
+
+    /* =========================================================
+       VIEW 2: BAGIAN PEMBUAT / EDITOR (DALAM FILE YANG SAMA)
+       ========================================================= */
+    #editorView {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 520px;
+      padding: 16px 14px 48px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: stageEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #editorView.active-view {
+      display: flex;
+    }
+
+    .editor-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 77, 141, 0.18);
+      border: 1px solid rgba(255, 77, 141, 0.4);
+      color: #fda4af;
+    }
+    .btn-switch-view {
+      background: #1d2136;
+      border: 1.5px solid #3c436b;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.14), rgba(155, 92, 255, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 18px;
+    }
+    .header-card h1 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .header-card p {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .editor-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Smooth Scrollable Tab Bar with Sliding Indicator */
+    .tabs-wrapper {
+      position: relative;
+      background: #0f111d;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 5px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabs-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+    .tabs-track {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: max-content;
+    }
+    .tab-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.28), rgba(155, 92, 255, 0.28));
+      border: 1px solid rgba(255, 77, 141, 0.45);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .tab-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .tab-btn.active {
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: panelFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--surface-input);
+      border: 1.5px solid #2e3454;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent-pink);
+      box-shadow: 0 0 0 3px rgba(255, 77, 141, 0.15);
+    }
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .sub-box {
+      background: #111422;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f472b6;
+    }
+
+    .btn-mini {
+      background: #252a45;
+      border: 1px solid #3c446e;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-mini.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .share-card {
+      background: var(--surface-solid);
+      border: 1.5px solid rgba(255, 77, 141, 0.35);
+      border-radius: 24px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: 0 18px 40px rgba(255, 77, 141, 0.12);
+    }
+    .share-card h2 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .share-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .link-output {
+      width: 100%;
+      background: #0d0f1a;
+      border: 1.5px solid #353b61;
+      border-radius: 14px;
+      padding: 11px 13px;
+      color: #93c5fd;
+      font-size: 12.5px;
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .btn-gradient {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d8d 0%, #9b5cff 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 77, 141, 0.35);
+    }
+    .btn-gradient:active {
+      transform: scale(0.97);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 999px;
+      background: #1e2238;
+      border: 1.5px solid #3a4169;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-wa {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.42);
+      color: #86efac;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      border: 1px solid rgba(255, 77, 141, 0.5);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-bg">
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+  </div>
+  <canvas id="particlesCanvas"></canvas>
+
+  <!-- =========================================================
+       BAGIAN 1: TAMPILAN PENERIMA (ORANG YANG KAMU SUKA)
+       ========================================================= -->
+  <div id="recipientView">
+    <!-- Banner muncul hanya saat pembuat sedang menguji hasil editan -->
+    <div id="previewBanner" class="preview-banner">
+      <span>👁️ Mode Preview Hasil Editanmu</span>
+      <button class="btn-back-editor" onclick="openEditorMode()">← Kembali Edit</button>
+    </div>
+
+    <header class="top-bar">
+      <button id="btnBack" class="nav-chip hidden" onclick="goBackStep()">← Kembali</button>
+
+      <div id="musicIsland" class="music-island" onclick="toggleMusic()">
+        <div class="vinyl-disc"></div>
+        <div id="songTitleDisplay" class="song-meta">About You</div>
+        <div class="eq-bars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <button id="btnReset" class="nav-chip" onclick="resetAll()">↺ Ulangi</button>
+    </header>
+
+    <main class="app-shell">
+      <!-- STAGE 1: QUIZ -->
+      <section id="stageQuiz" class="stage active">
+        <div class="glass-card">
+          <div class="badge-pill">✨ Khusus Untuk <span id="nameBadge">Kamu</span></div>
+          <h1 id="introTitleEl" class="hero-title">Ada kuis buat kamu...</h1>
+          <p id="introSubEl" class="hero-sub">Jawab 3 pertanyaan singkat ini dulu ya, abis itu ada cerita kecil & surat buat kamu.</p>
+
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span id="progressLabel">Pertanyaan 1 dari 3</span>
+              <span id="progressPercent">33%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="quizBox" class="quiz-q-box">
+            <div id="questionText" class="quiz-question"></div>
+            <div id="optionsList" class="options-list"></div>
+            <div id="reactionBubble" class="reaction-bubble"></div>
+            <button id="btnNextQuiz" class="btn-primary" style="display:none;" onclick="nextQuizStep()">Lanjut ✨</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAGE 2: SCRAPBOOK -->
+      <section id="stageScrapbook" class="stage">
+        <div class="glass-card">
+          <div class="badge-pill">📸 Cerita Kecil Kita</div>
+          <h1 class="hero-title">Hal-Hal Kecil Tentang Kamu</h1>
+          <p class="hero-sub">Beberapa hal yang diam-diam selalu bikin aku senyum tiap inget kamu.</p>
+          <div id="scrapbookList" class="scrapbook-list"></div>
+          <button class="btn-primary" onclick="goToStage('letter')">Baca Surat Buat Kamu 💌 →</button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: LETTER & CONFESSION -->
+      <section id="stageLetter" class="stage">
+        <div class="glass-card">
+          <div class="badge-pill">💌 Untuk <span id="letterNameBadge">Kamu</span></div>
+          <div id="letterBody" class="letter-body"></div>
+          <button id="btnSkipType" class="skip-type-btn" onclick="finishTypewriterNow()">Tampilkan semua teks sekarang ⏩</button>
+        </div>
+
+        <div class="glass-card confession-card">
+          <div class="badge-pill">Satu Pertanyaan Terakhir 💖</div>
+          <h2 id="finalQuestionEl" class="confession-title">Jadi... mau nggak kamu jadi pacarku?</h2>
+          <p id="finalSubEl" class="confession-sub">Pilih dengan jujur ya ✨</p>
+
+          <div id="buttonArena" class="button-arena">
+            <button id="btnYes" class="btn-yes" onclick="acceptConfession()">Mau 💖</button>
+            <button id="btnNo" class="btn-no">Nggak 🙈</button>
+          </div>
+
+          <div id="shyCaption" class="shy-caption">Tombolnya lagi pemalu ✨</div>
+        </div>
+      </section>
+
+      <!-- STAGE 4: ACCEPTED CELEBRATION -->
+      <section id="stageAccepted" class="stage">
+        <div class="glass-card celebrate-card">
+          <div class="big-heart">💖</div>
+          <h1 id="acceptedTitleEl" class="hero-title">Yeay! Makasih udah mau terima aku 💖</h1>
+          <p id="acceptedMsgEl" class="hero-sub" style="margin-bottom:0;"></p>
+          <div id="dateStampEl" class="date-stamp"></div>
+          <button class="btn-outline-replay" onclick="resetAll()">↺ Ulangi dari Awal</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tombol halus untuk masuk ke Bagian Pembuat (otomatis hilang jika dibuka dari link khusus #d=...) -->
+    <footer id="creatorFooter" class="creator-footer">
+      <button class="creator-trigger-btn" onclick="openEditorMode()">🛠️ Buat & Edit Link Khusus Dia</button>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       BAGIAN 2: STUDIO PEMBUAT / EDITOR (DALAM 1 FILE YANG SAMA)
+       ========================================================= -->
+  <div id="editorView">
+    <div class="editor-top-nav">
+      <span class="mode-pill">🛠️ Bagian Pembuat</span>
+      <button class="btn-switch-view" onclick="previewFromEditor()">👁️ Lihat Tampilan Dia</button>
+    </div>
+
+    <div class="header-card">
+      <h1>Edit & Buat Link Khusus Untuk Dia</h1>
+      <p>Semua perubahan di sini <b>tidak mengubah web utama</b> dan tidak disimpan ke semua orang—melainkan dikemas ke dalam <b>Link Unik</b> di bawah yang khusus untuk orang yang kamu kirimi.</p>
+    </div>
+
+    <div class="editor-card">
+      <div id="tabsWrapper" class="tabs-wrapper">
+        <div class="tabs-track">
+          <div id="tabIndicator" class="tab-indicator"></div>
+          <button class="tab-btn active" data-tab="umum" onclick="switchTab(this, 'umum')">💌 Umum & Surat</button>
+          <button class="tab-btn" data-tab="kuis" onclick="switchTab(this, 'kuis')">❓ Edit Kuis</button>
+          <button class="tab-btn" data-tab="scrapbook" onclick="switchTab(this, 'scrapbook')">📸 Scrapbook</button>
+          <button class="tab-btn" data-tab="musik" onclick="switchTab(this, 'musik')">🎵 Musik</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: UMUM & SURAT -->
+      <div id="panel-umum" class="tab-panel active">
+        <div class="field-group">
+          <label>Nama Panggilan Dia</label>
+          <input type="text" id="inRecipient" oninput="syncEditorToState()" />
+        </div>
+        <div class="field-group">
+          <label>Judul Pembuka</label>
+          <input type="text" id="inIntroTitle" oninput="syncEditorToState()" />
+        </div>
+        <div class="field-group">
+          <label>Subjudul Pembuka</label>
+          <textarea id="inIntroSub" style="min-height:72px;" oninput="syncEditorToState()"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Isi Surat Pengakuan (Typewriter)</label>
+          <textarea id="inLetter" style="min-height:145px;" oninput="syncEditorToState()"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Pertanyaan Terakhir (Nembak)</label>
+          <input type="text" id="inFinalQ" oninput="syncEditorToState()" />
+        </div>
+        <div class="btn-row">
+          <div class="field-group">
+            <label>Tombol Terima</label>
+            <input type="text" id="inYesText" oninput="syncEditorToState()" />
+          </div>
+          <div class="field-group">
+            <label>Tombol Nolak (Pemalu)</label>
+            <input type="text" id="inNoText" oninput="syncEditorToState()" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Judul Saat Dia Klik Terima</label>
+          <input type="text" id="inAccTitle" oninput="syncEditorToState()" />
+        </div>
+        <div class="field-group">
+          <label>Pesan Manis Setelah Diterima</label>
+          <textarea id="inAccMsg" style="min-height:76px;" oninput="syncEditorToState()"></textarea>
+        </div>
+      </div>
+
+      <!-- TAB 2: EDIT KUIS -->
+      <div id="panel-kuis" class="tab-panel">
+        <div id="quizEditorContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+        <button class="btn-mini" style="padding:11px; text-align:center;" onclick="addQuizItem()">+ Tambah Pertanyaan Kuis</button>
+      </div>
+
+      <!-- TAB 3: SCRAPBOOK -->
+      <div id="panel-scrapbook" class="tab-panel">
+        <div id="scrapEditorContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+        <button class="btn-mini" style="padding:11px; text-align:center;" onclick="addScrapItem()">+ Tambah Kartu Kenangan</button>
+      </div>
+
+      <!-- TAB 4: MUSIK -->
+      <div id="panel-musik" class="tab-panel">
+        <div class="field-group">
+          <label>Judul Lagu di Pill Atas</label>
+          <input type="text" id="inSongTitle" oninput="syncEditorToState()" />
+        </div>
+        <div class="field-group">
+          <label>Melodi Bawaan (Otomatis Bunyi Tanpa File MP3)</label>
+          <select id="inSynthPreset" onchange="syncEditorToState()">
+            <option value="musicbox">✨ Romantic Music Box (Kotak Musik)</option>
+            <option value="piano">🎹 Soft Midnight Piano</option>
+            <option value="lofi">🌙 Warm Lo-Fi Chords</option>
+          </select>
+        </div>
+        <button id="btnTestAudio" class="btn-secondary" onclick="testEditorMusic()">▶ Tes Putar Melodi</button>
+        <div class="field-group">
+          <label>Link Audio .MP3 Custom (Opsional, kosongkan jika pakai melodi bawaan)</label>
+          <input type="text" id="inAudioUrl" placeholder="https://contoh.com/lagu.mp3" oninput="syncEditorToState()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE LINK CARD -->
+    <div class="share-card">
+      <h2>🔗 Bagikan Link Khusus Dia</h2>
+      <div class="share-note">
+        🔒 <b>Hanya Untuk Dia:</b> Saat dia membuka link di bawah, dia langsung masuk ke tampilan kuis & surat tanpa tombol edit. Web utama milikmu tetap bersih seperti semula.
+      </div>
+
+      <div class="field-group">
+        <label>Link Khusus Siap Kirim (Otomatis Update)</label>
+        <div id="generatedLinkBox" class="link-output"></div>
+      </div>
+
+      <button class="btn-gradient" onclick="copyShareLink()">📋 Salin Link Khusus Dia</button>
+
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="previewFromEditor()">👁️ Coba Langsung</button>
+        <a id="btnWhatsappLink" href="#" target="_blank" class="btn-secondary btn-wa">💬 Kirim ke WA</a>
+      </div>
+
+      <button class="btn-mini danger" style="padding:10px; margin-top:4px;" onclick="resetEditorForm()">🔄 Reset Editan ke Awal (Buat Link Baru)</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Link khusus berhasil disalin! 💖</div>
+
+  <script>
+    const DEFAULT_CONFIG = {
+      recipientName: "Kamu",
+      introTitle: "Ada kuis buat kamu...",
+      introSubtitle: "Jawab 3 pertanyaan singkat ini dulu ya, abis itu ada cerita kecil & surat buat kamu.",
+      quizzes: [
+        {
+          question: "Menurut kamu, hal paling seru kalau kita lagi bareng itu apa?",
+          options: [
+            "Ngobrol random sampai lupa waktu 💬",
+            "Ketawa-tawa hal receh bareng 😂",
+            "Dua-duanya, asal bareng kamu ✨"
+          ],
+          reaction: "Jujur, aku juga selalu nungguin momen itu tiap hari 🥰"
+        },
+        {
+          question: "Kalau tiba-tiba aku ngajak kamu jalan sore ini, kamu bakal...",
+          options: [
+            "Langsung siap-siap dong! 🛵",
+            "Tanya dulu mau jajan apa 🧋",
+            "Mikir bentar tapi ujungnya ikut 🙈"
+          ],
+          reaction: "Oke dicatat! Kapan-kapan beneran aku ajak ya ✨"
+        },
+        {
+          question: "Terakhir nih... kamu sadar nggak kalau akhir-akhir ini ada yang sering merhatiin kamu?",
+          options: [
+            "Hah, siapa tuh? 🤔",
+            "Kayaknya aku tau deh orangnya 👀",
+            "Nggak tau, coba kasih tau sekarang 💌"
+          ],
+          reaction: "Hehe, coba baca surat di halaman berikutnya ya..."
+        }
+      ],
+      scrapbook: [
+        {
+          icon: "✨",
+          imageUrl: "",
+          tag: "Awal Cerita",
+          title: "Pertama Kali Ngobrol",
+          note: "Dari obrolan singkat yang awalnya biasa aja, ternyata malah bikin aku kepikiran terus."
+        },
+        {
+          icon: "🌙",
+          imageUrl: "",
+          tag: "Momen Favorit",
+          title: "Setiap Waktu Bareng Kamu",
+          note: "Hal-hal sederhana selalu terasa jauh lebih hangat dan seru tiap ada kamu."
+        },
+        {
+          icon: "💌",
+          imageUrl: "",
+          tag: "Hari Ini",
+          title: "Memberanikan Diri",
+          note: "Aku nggak mau cuma nyimpen perasaan ini diam-diam lagi."
+        }
+      ],
+      letterText: "Sebenarnya udah cukup lama aku nyimpen perasaan ini sendiri.\n\nSetiap kali ngobrol atau ketemu sama kamu, hal-hal sederhana selalu terasa lebih hangat dan menyenangkan. Kamu punya cara sendiri bikin hari-hariku jauh lebih baik tanpa kamu sadari.\n\nAku nggak mau cuma terus-terusan nebak atau nyimpen ini diam-diam. Jadi hari ini aku memberanikan diri buat jujur sama kamu...",
+      finalQuestion: "Jadi... mau nggak kamu jadi pacarku?",
+      finalSubtext: "Pilih dengan jujur ya ✨",
+      yesText: "Mau 💖",
+      noText: "Nggak 🙈",
+      acceptedTitle: "Yeay! Makasih udah mau terima aku 💖",
+      acceptedMessage: "Mulai hari ini, ayo bikin lebih banyak cerita seru dan kenangan manis bareng-bareng ya!",
+      songTitle: "About You",
+      synthPreset: "musicbox",
+      audioUrl: ""
+    };
+
+    function packConfig(cfg) {
+      const c = Object.assign({}, DEFAULT_CONFIG, cfg);
+      const packed = {
+        n: c.recipientName,
+        it: c.introTitle,
+        is: c.introSubtitle,
+        q: (c.quizzes || []).map(item => [item.question, item.options, item.reaction]),
+        s: (c.scrapbook || []).map(item => [item.icon, item.imageUrl || "", item.tag, item.title, item.note]),
+        l: c.letterText,
+        fq: c.finalQuestion,
+        fs: c.finalSubtext,
+        yt: c.yesText,
+        nt: c.noText,
+        at: c.acceptedTitle,
+        am: c.acceptedMessage,
+        st: c.songTitle,
+        sp: c.synthPreset,
+        au: c.audioUrl || ""
+      };
+      const json = JSON.stringify(packed);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function unpackConfig(encoded) {
+      try {
+        if (!encoded) return null;
+        let b64 = encoded.trim().replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        const p = JSON.parse(json);
+        if (!p || typeof p !== "object") return null;
+        return {
+          recipientName: p.n ?? DEFAULT_CONFIG.recipientName,
+          introTitle: p.it ?? DEFAULT_CONFIG.introTitle,
+          introSubtitle: p.is ?? DEFAULT_CONFIG.introSubtitle,
+          quizzes: Array.isArray(p.q) ? p.q.map(arr => ({
+            question: arr[0] || "",
+            options: Array.isArray(arr[1]) ? arr[1] : ["Iya", "Banget"],
+            reaction: arr[2] || "Makasih udah jawab ✨"
+          })) : DEFAULT_CONFIG.quizzes,
+          scrapbook: Array.isArray(p.s) ? p.s.map(arr => ({
+            icon: arr[0] || "✨",
+            imageUrl: arr[1] || "",
+            tag: arr[2] || "",
+            title: arr[3] || "",
+            note: arr[4] || ""
+          })) : DEFAULT_CONFIG.scrapbook,
+          letterText: p.l ?? DEFAULT_CONFIG.letterText,
+          finalQuestion: p.fq ?? DEFAULT_CONFIG.finalQuestion,
+          finalSubtext: p.fs ?? DEFAULT_CONFIG.finalSubtext,
+          yesText: p.yt ?? DEFAULT_CONFIG.yesText,
+          noText: p.nt ?? DEFAULT_CONFIG.noText,
+          acceptedTitle: p.at ?? DEFAULT_CONFIG.acceptedTitle,
+          acceptedMessage: p.am ?? DEFAULT_CONFIG.acceptedMessage,
+          songTitle: p.st ?? DEFAULT_CONFIG.songTitle,
+          synthPreset: p.sp ?? DEFAULT_CONFIG.synthPreset,
+          audioUrl: p.au ?? DEFAULT_CONFIG.audioUrl
+        };
+      } catch (err) {
+        return null;
+      }
+    }
+
+    class AmbientMusicPlayer {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.timer = null;
+        this.step = 0;
+        this.audioEl = null;
+        this.preset = "musicbox";
+        this.customUrl = "";
+      }
+      configure(preset, customUrl) {
+        this.preset = preset || "musicbox";
+        this.customUrl = (customUrl || "").trim();
+        if (this.customUrl) {
+          if (!this.audioEl) {
+            this.audioEl = new Audio();
+            this.audioEl.loop = true;
+          }
+          if (this.audioEl.src !== this.customUrl) {
+            this.audioEl.src = this.customUrl;
+          }
+        }
+      }
+      play(onStateChange) {
+        if (this.isPlaying) return;
+        this.isPlaying = true;
+        if (onStateChange) onStateChange(true);
+        if (this.customUrl && this.audioEl) {
+          this.audioEl.play().catch(() => {
+            this.customUrl = "";
+            this._startSynth();
+          });
+          return;
+        }
+        this._startSynth();
+      }
+      _startSynth() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx) this.ctx = new AudioCtx();
+        if (this.ctx.state === "suspended") this.ctx.resume();
+        const sequences = {
+          musicbox: [587.33, 739.99, 880.00, 1108.73, 987.77, 739.99, 659.25, 880.00, 783.99, 987.77, 1174.66, 987.77, 880.00, 739.99, 659.25, 587.33],
+          piano: [293.66, 369.99, 440.00, 554.37, 493.88, 369.99, 329.63, 440.00, 392.00, 493.88, 587.33, 493.88, 440.00, 369.99, 329.63, 293.66],
+          lofi: [293.66, 329.63, 369.99, 440.00, 392.00, 369.99, 329.63, 246.94, 293.66, 369.99, 440.00, 493.88, 440.00, 369.99, 329.63, 293.66]
+        };
+        const notes = sequences[this.preset] || sequences.musicbox;
+        const tempo = this.preset === "lofi" ? 560 : 480;
+        const triggerNote = () => {
+          if (!this.isPlaying || !this.ctx) return;
+          const freq = notes[this.step % notes.length];
+          this.step++;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = this.preset === "piano" ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(this.preset === "musicbox" ? 0.045 : 0.06, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.4);
+        };
+        triggerNote();
+        this.timer = setInterval(triggerNote, tempo);
+      }
+      stop(onStateChange) {
+        this.isPlaying = false;
+        if (onStateChange) onStateChange(false);
+        if (this.timer) {
+          clearInterval(this.timer);
+          this.timer = null;
+        }
+        if (this.audioEl) this.audioEl.pause();
+      }
+      toggle(onStateChange) {
+        if (this.isPlaying) this.stop(onStateChange);
+        else this.play(onStateChange);
+      }
+    }
+
+    // Active state in memory ONLY (never saved globally so main web stays clean)
+    let CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    let isSharedRecipientLink = false;
+    let isPreviewingFromEditor = false;
+
+    const musicPlayer = new AmbientMusicPlayer();
+    let currentStage = "quiz";
+    let quizIndex = 0;
+    let typeTimer = null;
+    let typeCharIdx = 0;
+    let dodgeCount = 0;
+    let yesScale = 1;
+
+    const SHY_MESSAGES = [
+      "Tombolnya lagi pemalu ✨",
+      "Eits, meleset 😜",
+      "Yakin nggak mau? 🥺",
+      "Tombolnya lari tuh 🙈",
+      "Coba pencet yang pink aja 💖",
+      "Nggak kena wlee 😝"
+    ];
+
+    function boot() {
+      const hash = window.location.hash || "";
+      const params = new URLSearchParams(window.location.search);
+
+      // Check if opened via a shared recipient link (#d=...)
+      if (hash.startsWith("#d=")) {
+        const parsed = unpackConfig(hash.slice(3));
+        if (parsed) {
+          CONFIG = parsed;
+          isSharedRecipientLink = true;
+        }
+      } else if (params.has("d")) {
+        const parsed = unpackConfig(params.get("d"));
+        if (parsed) {
+          CONFIG = parsed;
+          isSharedRecipientLink = true;
+        }
+      }
+
+      // Hide creator button completely when opened by the recipient via shared link
+      if (isSharedRecipientLink) {
+        document.getElementById("creatorFooter").style.display = "none";
+      }
+
+      applyConfigToRecipientView();
+      setupNoButton();
+      initParticles();
+
+      // If opened with ?edit or #edit, jump straight to Bagian Pembuat
+      if (!isSharedRecipientLink && (hash === "#edit" || params.has("edit"))) {
+        openEditorMode();
+      }
+    }
+
+    /* =========================================================
+       SWITCHING BETWEEN PART 1 (RECIPIENT) & PART 2 (EDITOR)
+       ========================================================= */
+    function openEditorMode() {
+      musicPlayer.stop((playing) => {
+        document.getElementById("musicIsland").classList.toggle("playing", playing);
+      });
+      document.getElementById("recipientView").classList.add("hidden-view");
+      document.getElementById("editorView").classList.add("active-view");
+      loadStateIntoEditorInputs();
+      updateTabIndicator(document.querySelector(".tab-btn.active"));
+      generateShareLink();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function previewFromEditor() {
+      syncEditorToState();
+      isPreviewingFromEditor = true;
+      document.getElementById("previewBanner").classList.add("show");
+      document.getElementById("creatorFooter").style.display = "none";
+      document.getElementById("editorView").classList.remove("active-view");
+      document.getElementById("recipientView").classList.remove("hidden-view");
+      applyConfigToRecipientView();
+      resetAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================
+       PART 1 LOGIC: RECIPIENT EXPERIENCE
+       ========================================================= */
+    function applyConfigToRecipientView() {
+      musicPlayer.configure(CONFIG.synthPreset, CONFIG.audioUrl);
+      document.title = `Buat ${CONFIG.recipientName} 💌`;
+      document.getElementById("nameBadge").textContent = CONFIG.recipientName;
+      document.getElementById("letterNameBadge").textContent = CONFIG.recipientName;
+      document.getElementById("introTitleEl").textContent = CONFIG.introTitle;
+      document.getElementById("introSubEl").textContent = CONFIG.introSubtitle;
+      document.getElementById("songTitleDisplay").textContent = CONFIG.songTitle;
+      document.getElementById("finalQuestionEl").textContent = CONFIG.finalQuestion;
+      document.getElementById("finalSubEl").textContent = CONFIG.finalSubtext;
+      document.getElementById("btnYes").textContent = CONFIG.yesText;
+      document.getElementById("btnNo").textContent = CONFIG.noText;
+      document.getElementById("acceptedTitleEl").textContent = CONFIG.acceptedTitle;
+      document.getElementById("acceptedMsgEl").textContent = CONFIG.acceptedMessage;
+
+      renderScrapbook();
+      renderQuiz();
+    }
+
+    function toggleMusic() {
+      musicPlayer.toggle((playing) => {
+        document.getElementById("musicIsland").classList.toggle("playing", playing);
+      });
+    }
+
+    function ensureMusicStarted() {
+      if (!musicPlayer.isPlaying) {
+        musicPlayer.play((playing) => {
+          document.getElementById("musicIsland").classList.toggle("playing", playing);
+        });
+      }
+    }
+
+    function goToStage(stageName) {
+      currentStage = stageName;
+      ["stageQuiz", "stageScrapbook", "stageLetter", "stageAccepted"].forEach(id => {
+        document.getElementById(id).classList.remove("active");
+      });
+
+      const btnBack = document.getElementById("btnBack");
+      if (stageName === "quiz") {
+        document.getElementById("stageQuiz").classList.add("active");
+        btnBack.classList.toggle("hidden", quizIndex === 0);
+      } else if (stageName === "scrapbook") {
+        document.getElementById("stageScrapbook").classList.add("active");
+        btnBack.classList.remove("hidden");
+      } else if (stageName === "letter") {
+        document.getElementById("stageLetter").classList.add("active");
+        btnBack.classList.remove("hidden");
+        resetNoButtonPosition();
+        startTypewriter();
+      } else if (stageName === "accepted") {
+        document.getElementById("stageAccepted").classList.add("active");
+        btnBack.classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBackStep() {
+      if (currentStage === "letter") {
+        if (CONFIG.scrapbook && CONFIG.scrapbook.length > 0) {
+          goToStage("scrapbook");
+        } else {
+          quizIndex = Math.max(0, CONFIG.quizzes.length - 1);
+          renderQuiz();
+          goToStage("quiz");
+        }
+      } else if (currentStage === "scrapbook") {
+        quizIndex = Math.max(0, CONFIG.quizzes.length - 1);
+        renderQuiz();
+        goToStage("quiz");
+      } else if (currentStage === "quiz" && quizIndex > 0) {
+        quizIndex--;
+        renderQuiz();
+      }
+    }
+
+    function resetAll() {
+      if (typeTimer) clearInterval(typeTimer);
+      quizIndex = 0;
+      dodgeCount = 0;
+      yesScale = 1;
+      resetNoButtonPosition();
+      renderQuiz();
+      goToStage("quiz");
+    }
+
+    function renderQuiz() {
+      const total = CONFIG.quizzes.length;
+      const q = CONFIG.quizzes[quizIndex];
+
+      document.getElementById("btnBack").classList.toggle("hidden", currentStage !== "quiz" || quizIndex === 0);
+      document.getElementById("progressLabel").textContent = `Pertanyaan ${quizIndex + 1} dari ${total}`;
+      const pct = Math.round(((quizIndex + 1) / total) * 100);
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      const box = document.getElementById("quizBox");
+      box.style.animation = "none";
+      box.offsetHeight;
+      box.style.animation = "";
+
+      document.getElementById("questionText").textContent = q.question;
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span>${opt}</span><span>→</span>`;
+        btn.onclick = () => selectQuizOption(idx);
+        list.appendChild(btn);
+      });
+
+      const bubble = document.getElementById("reactionBubble");
+      bubble.classList.remove("show");
+      bubble.textContent = "";
+
+      const nextBtn = document.getElementById("btnNextQuiz");
+      nextBtn.style.display = "none";
+      nextBtn.textContent = quizIndex < total - 1 ? "Pertanyaan Berikutnya →" : "Lihat Cerita Kecil Kita ✨ →";
+    }
+
+    function selectQuizOption(idx) {
+      ensureMusicStarted();
+      const buttons = document.querySelectorAll("#optionsList .option-btn");
+      buttons.forEach((b, i) => b.classList.toggle("selected", i === idx));
+
+      const q = CONFIG.quizzes[quizIndex];
+      const bubble = document.getElementById("reactionBubble");
+      bubble.textContent = q.reaction;
+      bubble.classList.add("show");
+
+      document.getElementById("btnNextQuiz").style.display = "block";
+    }
+
+    function nextQuizStep() {
+      if (quizIndex < CONFIG.quizzes.length - 1) {
+        quizIndex++;
+        renderQuiz();
+      } else if (CONFIG.scrapbook && CONFIG.scrapbook.length > 0) {
+        goToStage("scrapbook");
+      } else {
+        goToStage("letter");
+      }
+    }
+
+    function renderScrapbook() {
+      const list = document.getElementById("scrapbookList");
+      list.innerHTML = "";
+      (CONFIG.scrapbook || []).forEach(item => {
+        const card = document.createElement("div");
+        card.className = "memory-card";
+        const mediaHtml = item.imageUrl
+          ? `<img src="${item.imageUrl}" alt="kenangan" onerror="this.parentElement.textContent='${item.icon || "✨"}'">`
+          : (item.icon || "✨");
+        card.innerHTML = `
+          <div class="memory-media">${mediaHtml}</div>
+          <div>
+            <div class="memory-tag">${item.tag}</div>
+            <div class="memory-title">${item.title}</div>
+            <div class="memory-note">${item.note}</div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function startTypewriter() {
+      if (typeTimer) clearInterval(typeTimer);
+      const target = document.getElementById("letterBody");
+      const skipBtn = document.getElementById("btnSkipType");
+      const text = CONFIG.letterText || "";
+      typeCharIdx = 0;
+      target.innerHTML = '<span class="cursor-blink"></span>';
+      skipBtn.style.display = "inline-block";
+
+      typeTimer = setInterval(() => {
+        if (typeCharIdx < text.length) {
+          typeCharIdx++;
+          const visible = escapeHtml(text.slice(0, typeCharIdx));
+          target.innerHTML = visible + '<span class="cursor-blink"></span>';
+        } else {
+          clearInterval(typeTimer);
+          typeTimer = null;
+          target.textContent = text;
+          skipBtn.style.display = "none";
+        }
+      }, 26);
+    }
+
+    function finishTypewriterNow() {
+      if (typeTimer) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+      }
+      document.getElementById("letterBody").textContent = CONFIG.letterText || "";
+      document.getElementById("btnSkipType").style.display = "none";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* Collision-Free Dodge Button */
+    function resetNoButtonPosition() {
+      const btnYes = document.getElementById("btnYes");
+      const btnNo = document.getElementById("btnNo");
+      yesScale = 1;
+      dodgeCount = 0;
+      btnYes.style.left = "50%";
+      btnYes.style.top = "20px";
+      btnYes.style.transform = "translateX(-50%) scale(1)";
+
+      btnNo.style.left = "50%";
+      btnNo.style.top = "86px";
+      btnNo.style.transform = "translateX(-50%)";
+      document.getElementById("shyCaption").textContent = SHY_MESSAGES[0];
+    }
+
+    function setupNoButton() {
+      const btnNo = document.getElementById("btnNo");
+      const dodgeHandler = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        moveNoButtonSafely();
+      };
+      btnNo.addEventListener("pointerdown", dodgeHandler);
+      btnNo.addEventListener("mouseenter", () => {
+        if (window.matchMedia("(pointer: fine)").matches) moveNoButtonSafely();
+      });
+    }
+
+    function moveNoButtonSafely() {
+      const arena = document.getElementById("buttonArena");
+      const btnYes = document.getElementById("btnYes");
+      const btnNo = document.getElementById("btnNo");
+
+      const arenaW = arena.clientWidth;
+      const arenaH = arena.clientHeight;
+      const noW = btnNo.offsetWidth;
+      const noH = btnNo.offsetHeight;
+
+      dodgeCount++;
+      yesScale = Math.min(1.16, 1 + dodgeCount * 0.03);
+      btnYes.style.transform = `translateX(-50%) scale(${yesScale})`;
+
+      const arenaRect = arena.getBoundingClientRect();
+      const yesRect = btnYes.getBoundingClientRect();
+      const yesBox = {
+        left: yesRect.left - arenaRect.left - 14,
+        right: yesRect.right - arenaRect.left + 14,
+        top: yesRect.top - arenaRect.top - 12,
+        bottom: yesRect.bottom - arenaRect.top + 12
+      };
+
+      const pad = 10;
+      const maxX = Math.max(pad, arenaW - noW - pad);
+      const maxY = Math.max(pad, arenaH - noH - pad);
+
+      let chosenX = pad;
+      let chosenY = maxY;
+
+      for (let i = 0; i < 40; i++) {
+        const candX = pad + Math.random() * (maxX - pad);
+        const candY = pad + Math.random() * (maxY - pad);
+        const overlaps = !(
+          candX + noW < yesBox.left ||
+          candX > yesBox.right ||
+          candY + noH < yesBox.top ||
+          candY > yesBox.bottom
+        );
+        if (!overlaps) {
+          chosenX = candX;
+          chosenY = candY;
+          break;
+        }
+      }
+
+      btnNo.style.transform = "none";
+      btnNo.style.left = `${Math.round(chosenX)}px`;
+      btnNo.style.top = `${Math.round(chosenY)}px`;
+
+      const msg = SHY_MESSAGES[dodgeCount % SHY_MESSAGES.length];
+      document.getElementById("shyCaption").textContent = msg;
+    }
+
+    function acceptConfession() {
+      ensureMusicStarted();
+      const now = new Date();
+      const formatted = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }) + " • " + now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("dateStampEl").textContent = `✨ ${formatted}`;
+      goToStage("accepted");
+      burstCelebration();
+    }
+
+    /* =========================================================
+       PART 2 LOGIC: STUDIO PEMBUAT / EDITOR
+       ========================================================= */
+    function switchTab(btnEl, tabName) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      updateTabIndicator(btnEl);
+      btnEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + tabName).classList.add("active");
+    }
+
+    function updateTabIndicator(btnEl) {
+      if (!btnEl) return;
+      const indicator = document.getElementById("tabIndicator");
+      indicator.style.width = btnEl.offsetWidth + "px";
+      indicator.style.transform = `translateX(${btnEl.offsetLeft}px)`;
+    }
+
+    window.addEventListener("resize", () => {
+      updateTabIndicator(document.querySelector(".tab-btn.active"));
+    });
+
+    function loadStateIntoEditorInputs() {
+      document.getElementById("inRecipient").value = CONFIG.recipientName;
+      document.getElementById("inIntroTitle").value = CONFIG.introTitle;
+      document.getElementById("inIntroSub").value = CONFIG.introSubtitle;
+      document.getElementById("inLetter").value = CONFIG.letterText;
+      document.getElementById("inFinalQ").value = CONFIG.finalQuestion;
+      document.getElementById("inYesText").value = CONFIG.yesText;
+      document.getElementById("inNoText").value = CONFIG.noText;
+      document.getElementById("inAccTitle").value = CONFIG.acceptedTitle;
+      document.getElementById("inAccMsg").value = CONFIG.acceptedMessage;
+      document.getElementById("inSongTitle").value = CONFIG.songTitle;
+      document.getElementById("inSynthPreset").value = CONFIG.synthPreset;
+      document.getElementById("inAudioUrl").value = CONFIG.audioUrl || "";
+
+      renderQuizEditor();
+      renderScrapEditor();
+    }
+
+    function renderQuizEditor() {
+      const container = document.getElementById("quizEditorContainer");
+      container.innerHTML = "";
+      CONFIG.quizzes.forEach((q, qIdx) => {
+        const box = document.createElement("div");
+        box.className = "sub-box";
+        box.innerHTML = `
+          <div class="sub-box-header">
+            <span>Pertanyaan #${qIdx + 1}</span>
+            ${CONFIG.quizzes.length > 1 ? `<button class="btn-mini danger" onclick="removeQuizItem(${qIdx})">Hapus</button>` : ""}
+          </div>
+          <div class="field-group">
+            <label>Teks Pertanyaan</label>
+            <input type="text" value="${escapeAttr(q.question)}" oninput="updateQuizField(${qIdx}, 'question', this.value)" />
+          </div>
+          <div class="field-group">
+            <label>Pilihan Jawaban (Pisahkan dengan baris baru)</label>
+            <textarea style="min-height:82px;" oninput="updateQuizOptions(${qIdx}, this.value)">${q.options.join("\n")}</textarea>
+          </div>
+          <div class="field-group">
+            <label>Balasan Lucu Setelah Dia Jawab</label>
+            <input type="text" value="${escapeAttr(q.reaction)}" oninput="updateQuizField(${qIdx}, 'reaction', this.value)" />
+          </div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function updateQuizField(idx, key, val) {
+      CONFIG.quizzes[idx][key] = val;
+      generateShareLink();
+    }
+    function updateQuizOptions(idx, rawText) {
+      const lines = rawText.split("\n").map(s => s.trim()).filter(Boolean);
+      CONFIG.quizzes[idx].options = lines.length ? lines : ["Iya ✨"];
+      generateShareLink();
+    }
+    function addQuizItem() {
+      CONFIG.quizzes.push({
+        question: "Pertanyaan baru buat kamu...",
+        options: ["Pilihan A ✨", "Pilihan B 💖"],
+        reaction: "Hehe makasih udah jawab 🥰"
+      });
+      renderQuizEditor();
+      generateShareLink();
+    }
+    function removeQuizItem(idx) {
+      CONFIG.quizzes.splice(idx, 1);
+      renderQuizEditor();
+      generateShareLink();
+    }
+
+    function renderScrapEditor() {
+      const container = document.getElementById("scrapEditorContainer");
+      container.innerHTML = "";
+      CONFIG.scrapbook.forEach((s, sIdx) => {
+        const box = document.createElement("div");
+        box.className = "sub-box";
+        box.innerHTML = `
+          <div class="sub-box-header">
+            <span>Kartu Kenangan #${sIdx + 1}</span>
+            <button class="btn-mini danger" onclick="removeScrapItem(${sIdx})">Hapus</button>
+          </div>
+          <div class="btn-row">
+            <div class="field-group">
+              <label>Emoji / Ikon</label>
+              <input type="text" value="${escapeAttr(s.icon)}" oninput="updateScrapField(${sIdx}, 'icon', this.value)" />
+            </div>
+            <div class="field-group">
+              <label>Label / Waktu</label>
+              <input type="text" value="${escapeAttr(s.tag)}" oninput="updateScrapField(${sIdx}, 'tag', this.value)" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Judul Momen</label>
+            <input type="text" value="${escapeAttr(s.title)}" oninput="updateScrapField(${sIdx}, 'title', this.value)" />
+          </div>
+          <div class="field-group">
+            <label>Cerita Singkat</label>
+            <textarea style="min-height:68px;" oninput="updateScrapField(${sIdx}, 'note', this.value)">${s.note}</textarea>
+          </div>
+          <div class="field-group">
+            <label>Link Foto (Opsional)</label>
+            <input type="text" placeholder="https://..." value="${escapeAttr(s.imageUrl || '')}" oninput="updateScrapField(${sIdx}, 'imageUrl', this.value)" />
+          </div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function updateScrapField(idx, key, val) {
+      CONFIG.scrapbook[idx][key] = val;
+      generateShareLink();
+    }
+    function addScrapItem() {
+      CONFIG.scrapbook.push({
+        icon: "🌸",
+        imageUrl: "",
+        tag: "Momen Spesial",
+        title: "Judul Kenangan Baru",
+        note: "Tulis cerita singkat tentang momen ini..."
+      });
+      renderScrapEditor();
+      generateShareLink();
+    }
+    function removeScrapItem(idx) {
+      CONFIG.scrapbook.splice(idx, 1);
+      renderScrapEditor();
+      generateShareLink();
+    }
+
+    function syncEditorToState() {
+      CONFIG.recipientName = document.getElementById("inRecipient").value;
+      CONFIG.introTitle = document.getElementById("inIntroTitle").value;
+      CONFIG.introSubtitle = document.getElementById("inIntroSub").value;
+      CONFIG.letterText = document.getElementById("inLetter").value;
+      CONFIG.finalQuestion = document.getElementById("inFinalQ").value;
+      CONFIG.yesText = document.getElementById("inYesText").value;
+      CONFIG.noText = document.getElementById("inNoText").value;
+      CONFIG.acceptedTitle = document.getElementById("inAccTitle").value;
+      CONFIG.acceptedMessage = document.getElementById("inAccMsg").value;
+      CONFIG.songTitle = document.getElementById("inSongTitle").value;
+      CONFIG.synthPreset = document.getElementById("inSynthPreset").value;
+      CONFIG.audioUrl = document.getElementById("inAudioUrl").value;
+      generateShareLink();
+    }
+
+    function generateShareLink() {
+      const baseUrl = window.location.href.split("#")[0].split("?")[0];
+      const payload = packConfig(CONFIG);
+      const finalUrl = `${baseUrl}#d=${payload}`;
+
+      document.getElementById("generatedLinkBox").textContent = finalUrl;
+      const waMsg = encodeURIComponent(`Hai ${CONFIG.recipientName || "kamu"}, ada kuis kecil & sesuatu buat kamu nih. Coba buka ya 💌:\n${finalUrl}`);
+      document.getElementById("btnWhatsappLink").href = `https://wa.me/?text=${waMsg}`;
+    }
+
+    function copyShareLink() {
+      const url = document.getElementById("generatedLinkBox").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast("Link khusus dia berhasil disalin! 💖"));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Link khusus dia berhasil disalin! 💖");
+      }
+    }
+
+    function testEditorMusic() {
+      musicPlayer.stop();
+      musicPlayer.configure(
+        document.getElementById("inSynthPreset").value,
+        document.getElementById("inAudioUrl").value
+      );
+      const btn = document.getElementById("btnTestAudio");
+      if (btn.dataset.playing === "1") {
+        btn.dataset.playing = "0";
+        btn.textContent = "▶ Tes Putar Melodi";
+      } else {
+        musicPlayer.play();
+        btn.dataset.playing = "1";
+        btn.textContent = "⏸ Hentikan Melodi";
+      }
+    }
+
+    function resetEditorForm() {
+      CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      loadStateIntoEditorInputs();
+      generateShareLink();
+      showToast("Form di-reset ke bawaan ✨");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    /* Ambient Particles */
+    let particles = [];
+    function initParticles() {
+      const canvas = document.getElementById("particlesCanvas");
+      const ctx = canvas.getContext("2d");
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (let i = 0; i < 18; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: 8 + Math.random() * 10,
+          speedY: 0.35 + Math.random() * 0.65,
+          drift: (Math.random() - 0.5) * 0.4,
+          alpha: 0.14 + Math.random() * 0.22,
+          char: i % 3 === 0 ? "💖" : (i % 3 === 1 ? "✨" : "🌸")
+        });
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.y -= p.speedY;
+          p.x += p.drift;
+          if (p.burst) {
+            p.speedY -= 0.08;
+            p.alpha -= 0.012;
+            if (p.alpha <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+          } else if (p.y < -25) {
+            p.y = canvas.height + 20;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.font = `${p.size}px sans-serif`;
+          ctx.fillText(p.char, p.x, p.y);
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function burstCelebration() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const icons = ["💖", "💕", "✨", "🎉", "🌸", "🥰"];
+      for (let i = 0; i < 42; i++) {
+        particles.push({
+          x: cx,
+          y: cy,
+          size: 16 + Math.random() * 14,
+          speedY: 3 + Math.random() * 7,
+          drift: (Math.random() - 0.5) * 9,
+          alpha: 1,
+          burst: true,
+          char: icons[i % icons.length]
+        });
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
